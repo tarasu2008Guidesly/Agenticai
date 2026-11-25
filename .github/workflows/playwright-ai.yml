@@ -4,6 +4,9 @@ on:
   push:
     branches: [ master ]
   workflow_dispatch:
+  schedule:
+    # Runs every day at 8:00 AM IST (02:30 AM UTC)
+    - cron: '30 2 * * *'
 
 permissions:
   contents: read
