@@ -36,13 +36,13 @@ jobs:
       - name: Run Playwright Agentic AI Tests
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: npx playwright test tests/seadwellers.spec.ts --project=chromium --workers=1
+        run: npx playwright test tests/seadwellers.spec.ts --project=chromium --workers=1 --reporter=list,html
 
       - name: Upload Playwright HTML Report
         if: always()
         uses: actions/upload-pages-artifact@v4
         with:
-          path: playwright-report/
+          path: playwright-report
 
       - name: Publish Live Report to GitHub Pages
         id: deployment
@@ -50,4 +50,3 @@ jobs:
         uses: actions/deploy-pages@v4
 
 
-        
