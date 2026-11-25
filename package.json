@@ -1,0 +1,31 @@
+{
+  "name": "seadwellers-playwright-pom",
+  "version": "1.0.0",
+  "description": "Interview demo: Playwright + Page Object Model + Allure against https://www.seadwellers.com",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:chromium": "playwright test --project=chromium",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "allure:generate": "npx allure generate ./allure-results --clean -o ./allure-report",
+    "allure:open": "npx allure open ./allure-report",
+    "allure:serve": "npx allure serve ./allure-results"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "allure": "^0.0.0",
+    "allure-commandline": "^2.32.0",
+    "allure-playwright": "^3.15.0",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@ai-sdk/groq": "^4.0.86",
+    "ai": "^7.0.181",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
+  }
+}

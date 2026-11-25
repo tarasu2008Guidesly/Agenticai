@@ -1,0 +1,24 @@
+node_modules/
+test-results/
+playwright-report/
+allure-results/
+allure-report/
+.auth/
+*.log
+.DS_Store
+
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+# Block secret API keys (CRITICAL)
+.env
+**/.env
+
+# Block heavy dependency and report folders
+node_modules/
+**/node_modules/
+playwright-report/
+test-results/
+allure-results/
