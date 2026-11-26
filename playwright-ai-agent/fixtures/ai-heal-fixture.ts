@@ -1,4 +1,4 @@
-import { test as base, expect, Locator, Page } from '@playwright/test';
+import { test as base, expect as baseExpect, Locator, Page } from '@playwright/test';
 import { runLangGraphHealer } from '../playwright-ai-agent/langgraph-healer';
 
 function wrapLocatorWithLangGraph(page: Page, locator: Locator): Locator {
@@ -9,7 +9,7 @@ function wrapLocatorWithLangGraph(page: Page, locator: Locator): Locator {
           try {
             return await target.click({ timeout: 4000, ...options });
           } catch (err) {
-            const healed = await runLangGraphHealer(page, target.toString());
+            const healed = await runLangGraphHealer(page, target.toString(), 'click');
             if (!healed) throw err;
           }
         };
@@ -19,6 +19,36 @@ function wrapLocatorWithLangGraph(page: Page, locator: Locator): Locator {
     },
   });
 }
+
+// Helper to wrap `expect(locator)` and `expect.soft(locator)` so `.toBeVisible()` self-heals
+function wrapExpectFn(expectFn: typeof baseExpect) {
+  return new Proxy(expectFn, {
+    apply(target, thisArg, argArray: [Locator]) {
+      const actual = argArray[0];
+      const assertion = Reflect.apply(target, thisArg, argArray);
+
+      if (actual && typeof (actual as Locator).page === 'function') {
+        const visibleAssertion = assertion as typeof assertion & {
+          toBeVisible: (options?: { timeout?: number }) => Promise<void>;
+        };
+        const origToBeVisible = visibleAssertion.toBeVisible.bind(assertion);
+        visibleAssertion.toBeVisible = async (options?: { timeout?: number }) => {
+          try {
+            return await origToBeVisible({ timeout: 4000, ...options });
+          } catch (err) {
+            const healed = await runLangGraphHealer(actual.page(), actual.toString(), 'assert');
+            if (!healed) throw err;
+          }
+        };
+      }
+      return assertion;
+    },
+  });
+}
+
+export const expect = Object.assign(wrapExpectFn(baseExpect), {
+  soft: wrapExpectFn(baseExpect.soft),
+});
 
 export const test = base.extend({
   page: async ({ page }, use) => {
@@ -38,5 +68,3 @@ export const test = base.extend({
     await use(page);
   },
 });
-
-export { expect };

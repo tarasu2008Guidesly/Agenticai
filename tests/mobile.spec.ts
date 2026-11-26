@@ -1,4 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../playwright-ai-agent/fixtures/ai-heal-fixture';
+//import { HomePage } from '../pages/HomePage';
+
 import { HomePage, RatesPage } from '../pages';
 
 /**

@@ -10,5 +10,5 @@
     "types": ["node"],
     "ignoreDeprecations": "6.0"
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "playwright-ai-agent/node_modules/langgraph-healer.ts"]
 }

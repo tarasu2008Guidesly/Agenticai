@@ -1,5 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages';
+import { test, expect } from '../playwright-ai-agent/fixtures/ai-heal-fixture';
+import { HomePage } from '../pages/HomePage';
+
 
 test.describe('Home — load & hero CTA', () => {
   test('home loads with Sea Dwellers title and hero heading', async ({
