@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.86",
+    "@langchain/langgraph": "^1.7.5",
     "ai": "^7.0.181",
     "dotenv": "^18.0.10",
     "zod": "^4.6.7"
