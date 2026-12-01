@@ -1,14 +1,25 @@
+// TypeScript compiler settings (tsconfig allows comments). Used by `npx tsc --noEmit` and your editor.
 {
   "compilerOptions": {
+    // Output modern JavaScript (ES2022 features like top-level await, class fields)
     "target": "ES2022",
-    "module": "commonjs",
-    "moduleResolution": "node",
+    // Keep import/export statements as written — Playwright (not tsc) transpiles and runs the code
+    "module": "preserve",
+    // Resolve imports like a modern bundler (honours package.json "exports"); not deprecated in TS 6+
+    "moduleResolution": "bundler",
+    // Turn on all strict type checks
     "strict": true,
+    // Allow `import x from 'cjs-package'` for CommonJS packages
     "esModuleInterop": true,
+    // Don't type-check .d.ts files inside node_modules (faster, avoids library errors)
     "skipLibCheck": true,
+    // Allow importing .json files
     "resolveJsonModule": true,
+    // Only load Node.js global types (process, __dirname, ...)
     "types": ["node"]
   },
+  // Type-check every .ts file in the project ...
   "include": ["**/*.ts"],
+  // ... except dependencies
   "exclude": ["node_modules", "**/node_modules"]
 }

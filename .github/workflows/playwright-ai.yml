@@ -1,55 +1,89 @@
+# Name shown in the GitHub Actions tab
 name: Playwright Agentic AI Tests
 
+# When this workflow runs
 on:
+  # On every push ...
   push:
+    # ... to the master branch
     branches: [ master ]
+  # Allow a manual "Run workflow" button in the Actions tab
   workflow_dispatch:
+  # Run on a timer
   schedule:
-    # Runs every day at 8:00 AM IST (02:30 AM UTC)
+    # Runs every day at 8:00 AM IST (02:30 AM UTC) — cron: minute hour day month weekday
     - cron: '30 2 * * *'
 
+# The workflow's GitHub token may only read the repo (least privilege)
 permissions:
   contents: read
 
+# The jobs this workflow runs
 jobs:
+  # Job id "test"
   test:
+    # Run on a fresh GitHub-hosted Ubuntu machine
     runs-on: ubuntu-latest
+    # Steps run in order
     steps:
+      # Download the repository code onto the runner
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      # Install Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
+          # Use Node.js version 24
           node-version: 24
 
+      # Install npm packages and the browser
       - name: Install dependencies & Chromium
+        # `|` lets us run several shell commands
         run: |
+          # Install everything from package.json
           npm install
+          # Download Chromium plus the Linux system libraries it needs
           npx playwright install --with-deps chromium
 
+      # Run the AI tests
       - name: Run Playwright Hybrid Tests
+        # Environment variables for this step
         env:
+          # Pass the GROQ_API_KEY repository secret to the tests
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Folder where the HTML report is written
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+        # Run only seadwellers.spec.ts, desktop Chrome, one test at a time, list + HTML reporters
         run: npx playwright test tests/seadwellers.spec.ts --project=chromium --workers=1 --reporter=list,html
 
       # Repo is private (GitHub Pages unavailable on the free plan), so the
       # HTML report is kept as a downloadable artifact on the run's Summary page.
       - name: Upload Playwright HTML Report
+        # Run this step even if the tests failed
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          # Name of the downloadable zip
           name: playwright-report
+          # Folder to upload
           path: playwright-report/
+          # Keep it for 14 days
           retention-days: 14
+          # Only warn (don't fail) if the folder is missing
           if-no-files-found: warn
 
+      # Upload screenshots and traces, only when tests failed
       - name: Upload failure screenshots & traces
+        # Run only if an earlier step failed
         if: failure()
         uses: actions/upload-artifact@v4
         with:
+          # Name of the downloadable zip
           name: test-results
+          # Folder Playwright writes failure screenshots/traces to
           path: test-results/
+          # Keep it for 14 days
           retention-days: 14
+          # Stay silent if there is nothing to upload
           if-no-files-found: ignore

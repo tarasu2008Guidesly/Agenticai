@@ -1,34 +1,49 @@
+# Special workflow GitHub Copilot's coding agent runs to prepare its environment
 name: "Copilot Setup Steps"
 
+# When this workflow runs
 on:
+  # Allow a manual "Run workflow" button
   workflow_dispatch:
+  # On push, but only when this file itself changes
   push:
     paths:
       - .github/workflows/copilot-setup-steps.yml
+  # On pull requests, but only when this file itself changes
   pull_request:
     paths:
       - .github/workflows/copilot-setup-steps.yml
 
+# The jobs this workflow runs
 jobs:
+  # The job id must be exactly "copilot-setup-steps" for Copilot to find it
   copilot-setup-steps:
+    # Run on GitHub-hosted Ubuntu
     runs-on: ubuntu-latest
 
+    # The token may only read the repo
     permissions:
       contents: read
 
+    # Steps run in order
     steps:
+    # Download the repository code
     - uses: actions/checkout@v6
 
+    # Install Node.js
     - uses: actions/setup-node@v6
       with:
+        # Latest long-term-support Node version
         node-version: lts/*
 
+    # Install exact versions from package-lock.json (clean install)
     - name: Install dependencies
       run: npm ci
 
+    # Download all Playwright browsers plus Linux system libraries
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
 
-    # Customize this step as needed
+    # Check all TypeScript compiles without errors (no files are written)
     - name: Type-check project
       run: npx tsc --noEmit
