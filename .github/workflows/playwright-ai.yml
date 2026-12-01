@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   test:
@@ -36,31 +34,22 @@ jobs:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
         run: npx playwright test tests/seadwellers.spec.ts --project=chromium --workers=1 --reporter=list,html
 
-      - name: Verify Report Folder
-        if: always()
-        run: |
-          mkdir -p playwright-report
-          if [ ! -f playwright-report/index.html ]; then
-            echo "<h1>Playwright run finished — check Actions logs for details.</h1>" > playwright-report/index.html
-          fi
-          ls -la playwright-report
-
+      # Repo is private (GitHub Pages unavailable on the free plan), so the
+      # HTML report is kept as a downloadable artifact on the run's Summary page.
       - name: Upload Playwright HTML Report
-        id: upload_report
         if: always()
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-artifact@v4
         with:
-          path: playwright-report
-          name: github-pages
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
 
-  deploy:
-    needs: test
-    if: always()
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publish Live Report to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Upload failure screenshots & traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
