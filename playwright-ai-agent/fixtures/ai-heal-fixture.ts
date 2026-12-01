@@ -1,70 +1,49 @@
-import { test as base, expect as baseExpect, Locator, Page } from '@playwright/test';
-import { runLangGraphHealer } from '../playwright-ai-agent/langgraph-healer';
+import { test as base, expect, Locator } from '@playwright/test';
+import { runLangGraphHealer } from './langgraph-healer';
 
-function wrapLocatorWithLangGraph(page: Page, locator: Locator): Locator {
-  return new Proxy(locator, {
-    get(target, prop, receiver) {
-      if (prop === 'click') {
-        return async (options?: Parameters<Locator['click']>) => {
-          try {
-            return await target.click({ timeout: 4000, ...options });
-          } catch (err) {
-            const healed = await runLangGraphHealer(page, target.toString(), 'click');
-            if (!healed) throw err;
-          }
-        };
-      }
-      const value = Reflect.get(target, prop, receiver);
-      return typeof value === 'function' ? value.bind(target) : value;
-    },
-  });
+export type HealFixtures = {
+  healClick: (locator: Locator, timeout?: number) => Promise<void>;
+  healVisible: (locator: Locator, options?: { soft?: boolean; timeout?: number }) => Promise<void>;
+};
+
+// 1. Self-healing click helper (triggers LangGraph + Groq only if standard click fails)
+export async function healClick(locator: Locator, timeout = 4000): Promise<void> {
+  try {
+    await locator.click({ timeout });
+  } catch (err) {
+    const healed = await runLangGraphHealer(locator.page(), locator.toString(), 'click');
+    if (!healed) throw err;
+  }
 }
 
-// Helper to wrap `expect(locator)` and `expect.soft(locator)` so `.toBeVisible()` self-heals
-function wrapExpectFn(expectFn: typeof baseExpect) {
-  return new Proxy(expectFn, {
-    apply(target, thisArg, argArray: [Locator]) {
-      const actual = argArray[0];
-      const assertion = Reflect.apply(target, thisArg, argArray);
-
-      if (actual && typeof (actual as Locator).page === 'function') {
-        const visibleAssertion = assertion as typeof assertion & {
-          toBeVisible: (options?: { timeout?: number }) => Promise<void>;
-        };
-        const origToBeVisible = visibleAssertion.toBeVisible.bind(assertion);
-        visibleAssertion.toBeVisible = async (options?: { timeout?: number }) => {
-          try {
-            return await origToBeVisible({ timeout: 4000, ...options });
-          } catch (err) {
-            const healed = await runLangGraphHealer(actual.page(), actual.toString(), 'assert');
-            if (!healed) throw err;
-          }
-        };
-      }
-      return assertion;
-    },
-  });
+// 2. Self-healing visibility helper (supports both hard and soft assertions)
+export async function healVisible(
+  locator: Locator,
+  options: { soft?: boolean; timeout?: number } = {}
+): Promise<void> {
+  const { soft = false, timeout = 4000 } = options;
+  try {
+    if (soft) {
+      await expect.soft(locator).toBeVisible({ timeout });
+    } else {
+      await expect(locator).toBeVisible({ timeout });
+    }
+  } catch (err) {
+    const healed = await runLangGraphHealer(locator.page(), locator.toString(), 'assert');
+    if (!healed) throw err;
+  }
 }
 
-export const expect = Object.assign(wrapExpectFn(baseExpect), {
-  soft: wrapExpectFn(baseExpect.soft),
-});
-
-export const test = base.extend({
-  page: async ({ page }, use) => {
-    const origRole = page.getByRole.bind(page);
-    const origText = page.getByText.bind(page);
-    const origLoc = page.locator.bind(page);
-
-    page.getByRole = ((...args: Parameters<Page['getByRole']>) =>
-      wrapLocatorWithLangGraph(page, origRole(...args))) as Page['getByRole'];
-
-    page.getByText = ((...args: Parameters<Page['getByText']>) =>
-      wrapLocatorWithLangGraph(page, origText(...args))) as Page['getByText'];
-
-    page.locator = ((...args: Parameters<Page['locator']>) =>
-      wrapLocatorWithLangGraph(page, origLoc(...args))) as Page['locator'];
-
-    await use(page);
+// 3. Export upgraded `test` fixture + native `expect` untouched
+export const test = base.extend<HealFixtures>({
+  healClick: async ({}, use) => {
+    await use(healClick);
+  },
+  healVisible: async ({}, use) => {
+    await use(healVisible);
   },
 });
+
+export { expect };
+
+

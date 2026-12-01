@@ -7,8 +7,8 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "types": ["node"],
-    "ignoreDeprecations": "6.0"
+    "types": ["node"]
   },
-  "include": ["**/*.ts", "playwright-ai-agent/node_modules/langgraph-healer.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "**/node_modules"]
 }

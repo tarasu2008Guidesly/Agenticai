@@ -20,7 +20,7 @@ async function runSearchBarAgent() {
     openWebsite: tool({
       description: 'Opens a website URL in the Chrome browser',
       inputSchema: z.object({
-        url: z.string().url().describe('The full URL to open, e.g., https://playwright.dev'),
+        url: z.url().describe('The full URL to open, e.g., https://playwright.dev'),
       }),
       execute: async ({ url }) => {
         console.log(`🤖 [Agent Action] Navigating to: ${url}`);

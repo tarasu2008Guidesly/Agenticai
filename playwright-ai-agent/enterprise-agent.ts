@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { StateGraph, Annotation, START, END } from '@langchain/langgraph';
 import { Document } from '@langchain/core/documents';
 import { Embeddings } from '@langchain/core/embeddings';
@@ -76,7 +76,7 @@ async function buildKnowledgeVectorDB() {
       metadata: { page: 'HomePage', selector: "getByRole('link', { name: 'BOOK NOW' })" },
     }),
     new Document({
-      pageContent: 'Trips & Rates navigation link opens /trips-and-rates and displays Key Largo two-tank dive pricing.',
+      pageContent: 'Trips & Rates navigation link opens /key-largo-scuba-diving-rates and displays Key Largo two-tank dive pricing.',
       metadata: { page: 'RatesPage', selector: "getByRole('link', { name: 'Trips & Rates' })" },
     }),
     new Document({
@@ -112,7 +112,7 @@ const AgentState = Annotation.Root({
   finalDecision: Annotation<z.infer<typeof HealedOutputSchema> | null>,
 });
 
-async function runEnterpriseQaAgent(targetUrl: string, testGoal: string) {
+export async function runEnterpriseQaAgent(targetUrl: string, testGoal: string) {
   const vectorDB = await buildKnowledgeVectorDB();
 
   // NODE 1: INPUT GUARDRAIL (Blocks unsafe production actions or prompt injections)
@@ -237,6 +237,8 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(4000, () => {
-  console.log('🚀 LangGraph + RAG + Guardrails Agent ready for n8n at http://localhost:4000/webhook/run-qa-agent');
-});
+if (process.argv[1]?.includes('enterprise-agent')) {
+  server.listen(4000, () => {
+    console.log('🚀 LangGraph + RAG + Guardrails Agent ready for n8n at http://localhost:4000/webhook/run-qa-agent');
+  });
+}

@@ -10,7 +10,7 @@ export async function runAiTest(page: Page, testSteps: string) {
   const tools = {
     openWebsite: tool({
       description: 'Opens a website URL',
-      inputSchema: z.object({ url: z.string().url() }),
+      inputSchema: z.object({ url: z.url() }),
       execute: async ({ url }) => {
         console.log(`🌐 [Tool] Opening ${url}...`);
         await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -24,9 +24,11 @@ export async function runAiTest(page: Page, testSteps: string) {
       execute: async ({ label }) => {
         console.log(`🖱️ [Tool] Clicking "${label}"...`);
         try {
+          // Escape regex metacharacters so labels like "View Trips (2026)" match literally
+          const name = new RegExp(`^${label.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
           const target = page
-            .getByRole('button', { name: new RegExp(`^${label}$`, 'i') })
-            .or(page.getByRole('link', { name: new RegExp(`^${label}$`, 'i') }))
+            .getByRole('button', { name })
+            .or(page.getByRole('link', { name }))
             .first();
 
           await target.waitFor({ state: 'visible', timeout: 5000 });
