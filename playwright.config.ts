@@ -40,6 +40,10 @@ export default defineConfig({
     ['html', { open: 'never' }],
     // Allure: attach screenshots/traces on failure via allure-playwright; raw results go to allure-results/
     ['allure-playwright', { detail: true, suiteTitle: true, resultsDir: 'allure-results' }],
+    // Machine-readable results. Needed by tools/triage.mjs (and any other
+    // analysis tool) — the html report is for people, not scripts.
+    ['json', { outputFile: 'test-results/results.json' }],
+    ['junit', { outputFile: 'test-results/junit.xml' }],
   ],
 
   // Default settings applied to every test
