@@ -3,14 +3,16 @@ import { test } from '@playwright/test';
 // Import the AI runner that lets a Groq LLM drive the browser from plain-English steps
 import { runAiTest } from '../playwright-ai-agent/ai-runner';
 
-// Test 1: the AI agent clicks Trips & Rates and confirms the URL
-test('TC01 - Trips & Rates Navigation', async ({ page }) => {
+// Test 1: the AI agent opens the trips page and confirms the URL
+// (Dec 2026: the site redesign removed the "Trips & Rates" menu; trips now live under "Book a Dive")
+test('TC01 - Book a Dive Navigation', async ({ page }) => {
   // Hand the browser tab and plain-English instructions to the AI agent; it fails the test if the AI reports FAILED
   await runAiTest(
     // The Playwright tab the AI will control
     page,
     // Natural-language test steps for the AI
-    'Go to https://seadwellers.com, click on "Trips & Rates" in the menu, and confirm the URL.'
+    'Go to https://seadwellers.com, click "Book a Dive" in the menu (or "See trips"), ' +
+      'and confirm the URL contains /pages/book-a-dive.'
   );
 });
 
@@ -21,6 +23,7 @@ test('TC02 - Book Now Navigation', async ({ page }) => {
     // The Playwright tab the AI will control
     page,
     // Natural-language test steps, including what to do if BOOK NOW leaves the site
-    'Go to https://seadwellers.com, click "BOOK NOW", then click "Home" in the menu (or report if BOOK NOW opens an external booking screen without a Home link).'
+    'Go to https://seadwellers.com, click "Book now", and confirm a booking page or booking ' +
+      'screen opens. Do not fill in or submit any booking form.'
   );
 });

@@ -106,8 +106,9 @@ export async function runAiTest(page: Page, testSteps: string) {
     maxRetries: 5,
     // Give the LLM the tools defined above
     tools,
-    // Stop after at most 8 LLM steps
-    stopWhen: stepCountIs(8),
+    // Stop after at most 15 LLM steps
+    // WHY 15 (was 8): the agent used all 8 steps on clicks and never wrote its verdict
+    stopWhen: stepCountIs(15),
     // Callback after each step: log every tool call the LLM made
     onStepFinish: ({ toolCalls }) => {
       // Loop through the tool calls in this step
@@ -117,11 +118,16 @@ export async function runAiTest(page: Page, testSteps: string) {
       }
     },
     // The instructions: the test steps plus a required PASSED/FAILED verdict
-    prompt: `${testSteps}\n\nEnd your final summary with either STATUS: PASSED or STATUS: FAILED.`,
+    // WHY the tool-call cap: it leaves steps for the summary, so a verdict is always written
+    prompt: `${testSteps}\n\nUse at most 8 tool calls, then stop and write your summary. ` +
+      `End your final summary with either STATUS: PASSED or STATUS: FAILED.`,
   });
 
   // Print the LLM's final written summary
   console.log(`\n✅ [Final Test Summary]:\n${result.text}`);
+  // An empty answer means the agent ran out of steps: report it as inconclusive,
+  // not as a product bug, so the failure message says what really happened
+  expect(result.text.trim(), 'AI agent gave no verdict (ran out of steps)').not.toBe('');
   // Fail the Playwright test unless the LLM said STATUS: PASSED
   expect(result.text).toContain('STATUS: PASSED');
 }
